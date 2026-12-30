@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Hurain! 🎀✨</title>
+  <style>
+    :root {
+      --cream: #fff9f5;
+      --blush: #ffb6c1;
+      --soft-pink: #ffeef4;
+      --lavender: #c8b6ff;
+      --soft-lav: #f3ecff;
+      --mint: #b8f2e6;
+      --peach: #ffd6a5;
+      --hot-pink: #e75480;
+      --plum: #2d2244;
+      --muted: #6e5a7c;
+      --card: rgba(255, 255, 255, 0.88);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--plum);
+      background:
+        radial-gradient(circle at 12% 12%, var(--blush), transparent 45%),
+        radial-gradient(circle at 88% 18%, var(--lavender), transparent 45%),
+        radial-gradient(circle at 18% 82%, var(--mint), transparent 45%),
+        radial-gradient(circle at 82% 85%, var(--peach), transparent 45%),
+        var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: 20px 16px 70px;
+      text-align: center;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    /* Countdown Lock Screen */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 20% 20%, #ffb6c1, transparent 48%),
+        radial-gradient(circle at 80% 25%, #c8b6ff, transparent 48%),
+        radial-gradient(circle at 50% 85%, #ffd6a5, transparent 50%),
+        #fff5f8;
+    }
+
+    .lock-card {
+      max-width: 520px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      border: 2px solid #ffb6c1;
+      border-radius: 32px;
+      padding: 38px 26px;
+      box-shadow: 0 24px 60px rgba(231, 84, 128, 0.2);
+    }
+
+    .lock-emoji {
+      font-size: 3.4rem;
+      margin-bottom: 10px;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 24px 0 20px;
+    }
+
+    .time-box {
+      background: linear-gradient(135deg, #fff0f5, #f5eeff);
+      border: 2px solid #ffc2d4;
+      border-radius: 18px;
+      padding: 14px 6px;
+    }
+
+    .time-num {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--hot-pink);
+      line-height: 1.1;
+    }
+
+    .time-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .preview-link {
+      background: transparent;
+      border: 1px dashed #e75480;
+      color: var(--hot-pink);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+      opacity: 0.8;
+    }
+    .preview-link:hover { opacity: 1; background: #fff0f5; }
+
+    /* Main Content */
+    #main-content {
+      display: none;
+      max-width: 760px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    #main-content.unlocked {
+      display: block;
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 182, 193, 0.75);
+      border-radius: 28px;
+      padding: 32px 24px;
+      margin-bottom: 26px;
+      box-shadow: 0 18px 45px rgba(45, 34, 68, 0.08);
+    }
+
+    .badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #ff85a2, #c8b6ff);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.84rem;
+      letter-spacing: 0.06em;
+      padding: 7px 18px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 6vw, 3.2rem);
+      color: var(--hot-pink);
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 1.55rem;
+      color: var(--hot-pink);
+      margin-bottom: 8px;
+    }
+
+    .sub {
+      font-size: 1.02rem;
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 560px;
+      margin: 0 auto 18px;
+    }
+
+    .btn {
+      display: inline-block;
+      background: linear-gradient(135deg, #ff6b9d, #b583f5);
+      color: #fff;
+      border: none;
+      padding: 13px 26px;
+      border-radius: 999px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(231, 84, 128, 0.28);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      margin: 6px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 12px 24px rgba(231, 84, 128, 0.36);
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-soft {
+      background: linear-gradient(135deg, #fff0f5, #f3ecff);
+      color: var(--plum);
+      border: 2px solid #ffb6c1;
+      box-shadow: none;
+    }
+
+    .msg-line {
+      margin-top: 12px;
+      font-weight: 600;
+      color: var(--hot-pink);
+      min-height: 1.4rem;
+    }
+
+    /* Cake */
+    .candles { font-size: 2rem; letter-spacing: 8px; min-height: 2.5rem; }
+    .cake-emoji { font-size: 5rem; margin: 6px 0 10px; }
+
+    /* Wishes Wall */
+    .wishes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .wish-card {
+      background: linear-gradient(135deg, #fff5f8, #f7f2ff);
+      border: 1.5px solid #ffd1dc;
+      border-radius: 20px;
+      padding: 18px 16px;
+      text-align: left;
+      transition: transform 0.2s ease;
+    }
+    .wish-card:hover { transform: translateY(-4px); }
+    .wish-card .icon { font-size: 1.6rem; margin-bottom: 6px; }
+    .wish-card h3 { font-size: 1rem; color: var(--plum); margin-bottom: 6px; }
+    .wish-card p { font-size: 0.9rem; color: var(--muted); line-height: 1.5; }
+
+    /* Game 1: Catch Hearts */
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.95rem;
+      background: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1.5px solid #ffd1dc;
+      margin-bottom: 12px;
+    }
+
+    .game-arena {
+      position: relative;
+      height: 240px;
+      background: linear-gradient(180deg, #fff5f8, #f3ecff);
+      border: 2px dashed #ffb6c1;
+      border-radius: 22px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .floating-target {
+      position: absolute;
+      font-size: 2.1rem;
+      cursor: pointer;
+      user-select: none;
+      animation: popIn 0.2s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Game 2: Memory Match */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 380px;
+      margin: 18px auto 12px;
+    }
+
+    .mem-tile {
+      aspect-ratio: 1;
+      border-radius: 16px;
+      border: 2px solid #ffb6c1;
+      background: linear-gradient(135deg, #ffeef4, #e5dcff);
+      font-size: 1.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .mem-tile.flipped, .mem-tile.matched {
+      background: #fff;
+      border-color: var(--hot-pink);
+      transform: scale(1.03);
+    }
+
+    /* Spin Wheel */
+    .wheel-result {
+      background: linear-gradient(135deg, #fff0f5, #f3ecff);
+      border: 2px solid #ffb6c1;
+      border-radius: 20px;
+      padding: 20px;
+      margin: 14px auto;
+      max-width: 460px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--plum);
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Game 4: Quiz */
+    .quiz-q { font-weight: 700; font-size: 1.08rem; margin-bottom: 14px; }
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 500px) {
+      .quiz-options { grid-template-columns: 1fr; }
+      .countdown-grid { gap: 6px; }
+      .time-num { font-size: 1.5rem; }
+    }
+    .opt-btn {
+      background: #fff;
+      color: var(--plum);
+      border: 2px solid #f5c2d1;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .opt-btn:hover { background: #fff0f5; border-color: var(--hot-pink); }
+    .opt-btn.correct { background: #d8f8e6; border-color: #2e9e5b; color: #14532d; }
+    .opt-btn.wrong { background: #ffe0e6; border-color: #e75480; }
+
+    /* Virtual Gifts */
+    .gifts-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 18px 0 12px;
+    }
+    .gift-box {
+      background: linear-gradient(135deg, #ffe6ef, #efe6ff);
+      border: 2px solid #ffb6c1;
+      border-radius: 20px;
+      padding: 20px 10px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .gift-box:hover { transform: scale(1.05); }
+    .gift-box .g-icon { font-size: 2.6rem; }
+    .gift-box .g-text { font-size: 0.85rem; font-weight: 700; margin-top: 8px; color: var(--plum); }
+
+    /* Envelope Letter */
+    .envelope-msg {
+      display: none;
+      margin-top: 18px;
+      background: #fff9f5;
+      border: 2px solid #ffb6c1;
+      border-radius: 22px;
+      padding: 24px 20px;
+      text-align: left;
+      line-height: 1.8;
+      color: var(--plum);
+    }
+    .envelope-msg.show { display: block; animation: fadeIn 0.4s ease; }
+    .sign { margin-top: 16px; font-weight: 700; color: var(--hot-pink); text-align: right; }
+
+    /* Wish Note Saver */
+    .wish-input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 16px;
+      border: 2px solid #f5c2d1;
+      font-family: inherit;
+      font-size: 0.95rem;
+      margin: 10px 0 12px;
+      outline: none;
+    }
+    .wish-input:focus { border-color: var(--hot-pink); }
+
+    footer {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- COUNTDOWN LOCK SCREEN -->
+  <div id="lock-screen">
+    <div class="lock-card">
+      <div class="lock-emoji">🎁🎀</div>
+      <div class="badge">31 December • Secret Birthday Surprise</div>
+      <h1>Wait for it, Hurain!</h1>
+      <p class="sub">
+        Yeh pyari si birthday surprise website <strong>31 December raat 12:00 AM</strong> par automatically unlock hogi —
+        tab tak countdown dekho, <strong>Hurr Hurr!</strong> 😂💗
+      </p>
+
+      <div class="countdown-grid">
+        <div class="time-box">
+          <div class="time-num" id="cd-days">00</div>
+          <div class="time-label">Days</div>
+        </div>
+        <div class="time-box">
+          <div class="time-num" id="cd-hours">00</div>
+          <div class="time-label">Hours</div>
+        </div>
+        <div class="time-box">
+          <div class="time-num" id="cd-mins">00</div>
+          <div class="time-label">Mins</div>
+        </div>
+        <div class="time-box">
+          <div class="time-num" id="cd-secs">00</div>
+          <div class="time-label">Secs</div>
+        </div>
+      </div>
+
+      <p style="font-size:0.9rem; color:#7b4e73; font-weight:600;">
+        Made with lots of love by Eshal 💕
+      </p>
+      <button class="preview-link" onclick="unlockSite(true)">Sneak Peek (Unlock Now) ✨</button>
+    </div>
+  </div>
+
+  <!-- MAIN BIRTHDAY WEBSITE -->
+  <main id="main-content">
+    <!-- Hero -->
+    <section class="card">
+      <div class="badge">✨ It's 31 December • Hurain's Day! ✨</div>
+      <h1>Happy Birthday, Hurain! 🎀</h1>
+      <p class="sub">
+        Saal ke aakhri din paida hone wali meri sab se pyari bestie — <strong>Hurr Hurr!</strong> 😂💗<br/>
+        Aaj poora page sirf tumhare naam hai. Neeche dher saari wishes, games, gifts aur ek secret letter wait kar raha hai!
+      </p>
+      <button class="btn" onclick="launchConfetti(160)">Celebrate! 🎉</button>
+      <button class="btn btn-soft" onclick="nextHurr()">Hurr Hurr Button 😂🎀</button>
+      <p class="msg-line" id="hurr-hero-msg"></p>
+    </section>
+
+    <!-- Virtual Cake -->
+    <section class="card">
+      <h2>1. Make a Wish & Blow the Candles 🎂</h2>
+      <p class="sub">Dil mein apni sab se pyari 2027 wali wish maango aur button dabao!</p>
+      <div class="candles" id="candles">🔥 🔥 🔥</div>
+      <div class="cake-emoji">🎂</div>
+      <button class="btn" id="blow-btn" onclick="blowCandles()">Blow Candles 💨</button>
+      <p class="msg-line" id="wish-msg"></p>
+    </section>
+
+    <!-- Wishes Wall -->
+    <section class="card">
+      <h2>2. Birthday Wishes Just For You 🌸</h2>
+      <p class="sub">Eshal ki taraf se kuch pyari duaein aur vibes:</p>
+      <div class="wishes-grid">
+        <div class="wish-card">
+          <div class="icon">💗</div>
+          <h3>Hamesha Khush Raho</h3>
+          <p>Tumhari hasi aur vibe hamesha aisi hi bright aur pure rahe, Hurain!</p>
+        </div>
+        <div class="wish-card">
+          <div class="icon">✨</div>
+          <h3>Big Dreams 2027</h3>
+          <p>Naye saal mein tumhare saare goals, dreams aur wishes poore hon.</p>
+        </div>
+        <div class="wish-card">
+          <div class="icon">🎀</div>
+          <h3>Bestie Forever</h3>
+          <p>Thank you har random gossip, hasi aur "Hurr Hurr" moment ke liye!</p>
+        </div>
+        <div class="wish-card">
+          <div class="icon">👑</div>
+          <h3>31 Dec Queen</h3>
+          <p>Poori duniya New Year celebrate karti hai, par asal star to aaj tum ho!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game 1: Catch the Hearts -->
+    <section class="card">
+      <h2>3. Game 1: Catch the Birthday Hearts 💖</h2>
+      <p class="sub">15 seconds mein jitne 💗, 🎀, 🧁 aur 🌸 tap kar sakti ho karo!</p>
+      <div class="hud">
+        <span>Score: <span id="score">0</span></span>
+        <span>Time: <span id="timer">15</span>s</span>
+      </div>
+      <div class="game-arena" id="arena"></div>
+      <button class="btn" id="start-game-btn" onclick="startGame()">Start Game 🎮</button>
+      <p class="msg-line" id="game-msg"></p>
+    </section>
+
+    <!-- Game 2: Memory Match -->
+    <section class="card">
+      <h2>4. Game 2: Pastel Memory Match 🧠🎀</h2>
+      <p class="sub">Saare matching birthday pairs dhoondo!</p>
+      <div class="memory-grid" id="memory-grid"></div>
+      <button class="btn btn-soft" onclick="initMemory()">Restart Pairs 🔄</button>
+      <p class="msg-line" id="mem-msg"></p>
+    </section>
+
+    <!-- Game 3: Spin the Birthday Wheel -->
+    <section class="card">
+      <h2>5. Spin the "Hurr Hurr" Surprise Wheel 🎡</h2>
+      <p class="sub">Dekhte hain tumhein aaj kya virtual treat milti hai!</p>
+      <div class="wheel-result" id="wheel-result">Press spin to reveal your surprise! ✨</div>
+      <button class="btn" onclick="spinWheel()">Spin Now 🎀</button>
+    </section>
+
+    <!-- Game 4: Bestie Mini Quiz -->
+    <section class="card">
+      <h2>6. Bestie Mini Quiz 💌</h2>
+      <div id="quiz-box">
+        <p class="quiz-q" id="quiz-q"></p>
+        <div class="quiz-options" id="quiz-options"></div>
+        <p class="msg-line" id="quiz-msg"></p>
+      </div>
+    </section>
+
+    <!-- Virtual Gift Boxes -->
+    <section class="card">
+      <h2>7. Pick Your Virtual Birthday Gifts 🎁</h2>
+      <p class="sub">Teeno gift boxes par click karke dekho andar kya chupa hai!</p>
+      <div class="gifts-row">
+        <div class="gift-box" onclick="openGift(0)">
+          <div class="g-icon" id="g-icon-0">🎁</div>
+          <div class="g-text" id="g-text-0">Gift #1</div>
+        </div>
+        <div class="gift-box" onclick="openGift(1)">
+          <div class="g-icon" id="g-icon-1">🎁</div>
+          <div class="g-text" id="g-text-1">Gift #2</div>
+        </div>
+        <div class="gift-box" onclick="openGift(2)">
+          <div class="g-icon" id="g-icon-2">🎁</div>
+          <div class="g-text" id="g-text-2">Gift #3</div>
+        </div>
+      </div>
+      <p class="msg-line" id="gift-msg"></p>
+    </section>
+
+    <!-- Write a Birthday Wish -->
+    <section class="card">
+      <h2>8. Apni Ek Birthday Wish Yahan Likho 📝</h2>
+      <p class="sub">Yeh sirf tumhare phone/browser mein safe save ho jayegi — New Year par check karna!</p>
+      <input type="text" id="wish-input" class="wish-input" placeholder="e.g. Lots of happiness & success in 2027..." />
+      <button class="btn" onclick="saveWish()">Save My Wish ✨</button>
+      <p class="msg-line" id="saved-wish-display"></p>
+    </section>
+
+    <!-- Secret Letter -->
+    <section class="card">
+      <h2>9. A Secret Letter From Eshal 💌</h2>
+      <p class="sub">Aakhri surprise — envelope kholne ke liye click karo!</p>
+      <button class="btn" onclick="toggleLetter()">Open Secret Letter 💗</button>
+      <div class="envelope-msg" id="secret-letter">
+        <p><strong>My Dearest Hurain (aka Hurr Hurr),</strong></p>
+        <p style="margin-top:10px;">
+          31st December ko sab log naye saal ka wait kar rahe hote hain, aur mere liye sab se special baat yeh hai ke isi din meri sab se pyari dost ki birthday hoti hai!
+        </p>
+        <p style="margin-top:10px;">
+          Tum woh dost ho jiske saath choti si baat par bhi hansi aa jati hai, aur jo har waqt good vibes aur warmth spread karti hai.
+          Meri dua hai ke aane wala naya saal aur tumhari life ka har din khushiyon, sukoon, aur kamyabi se bhara ho.
+        </p>
+        <p style="margin-top:10px;">
+          Kabhi mat badalna aur hamesha aise hi hasti muskurati rehna! Happy Birthday once again, meri jaan! 🎀✨
+        </p>
+        <p class="sign">— Always cheering for you, Eshal 💕</p>
+      </div>
+    </section>
+
+    <footer>Made with 💗 by Eshal for Hurain • 31 December 2026</footer>
+  </main>
+
+  <script>
+    // --- COUNTDOWN LOCK LOGIC ---
+    // Unlocks automatically at 2026-12-31 00:00:00 local time (tonight at midnight!)
+    const unlockTime = new Date(2026, 11, 31, 0, 0, 0).getTime();
+
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = unlockTime - now;
+
+      if (diff <= 0) {
+        unlockSite(false);
+        return;
+      }
+
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('cd-days').textContent = String(d).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
+    }
+
+    function unlockSite(isPreview) {
+      document.getElementById('lock-screen').style.display = 'none';
+      document.getElementById('main-content').classList.add('unlocked');
+      launchConfetti(isPreview ? 90 : 180);
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // --- CONFETTI ---
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let pieces = [];
+    const colors = ['#ff6b9d', '#ffb6c1', '#c8b6ff', '#b8f2e6', '#ffd6a5', '#e75480'];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti(count = 100) {
+      for (let i = 0; i < count; i++) {
+        pieces.push({
+          x: Math.random() * canvas.width,
+          y: -10 - Math.random() * 140,
+          r: Math.random() * 7 + 4,
+          d: Math.random() * 4 + 2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          tiltAngle: Math.random() * Math.PI
+        });
+      }
+    }
+
+    function drawConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach((p, i) => {
+        p.y += p.d;
+        p.tiltAngle += 0.07;
+        p.x += Math.sin(p.tiltAngle) * 1.6;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, p.r, p.r * 0.55, p.tiltAngle, 0, Math.PI * 2);
+        ctx.fill();
+        if (p.y > canvas.height + 20) pieces.splice(i, 1);
+      });
+      requestAnimationFrame(drawConfetti);
+    }
+    drawConfetti();
+
+    // --- HURR HURR BUTTON ---
+    const hurrLines = [
+      'Hurr Hurr! Happy Birthday meri sab se pyari bestie! 🎀',
+      'Saal ka aakhri din = Hurain ka official VIP din! ✨',
+      'Reminder: Tumhari smile literally best hai! Keep smiling! 💗',
+      'Hurr Hurr! Aaj no diet, sirf cake aur khushiyan! 🧁',
+      'Sending 1000 virtual hugs from Eshal! 💕'
+    ];
+    let hurrIdx = 0;
+    function nextHurr() {
+      document.getElementById('hurr-hero-msg').textContent = hurrLines[hurrIdx % hurrLines.length];
+      hurrIdx++;
+      launchConfetti(40);
+    }
+
+    // --- CANDLES ---
+    let blown = false;
+    function blowCandles() {
+      const c = document.getElementById('candles');
+      const m = document.getElementById('wish-msg');
+      const b = document.getElementById('blow-btn');
+      if (!blown) {
+        blown = true;
+        c.textContent = '✨ ✨ ✨';
+        m.textContent = 'Yay! May every single wish come true, Hurain! 🎉💗';
+        b.textContent = 'Light Again 🔥';
+        launchConfetti(160);
+      } else {
+        blown = false;
+        c.textContent = '🔥 🔥 🔥';
+        m.textContent = '';
+        b.textContent = 'Blow Candles 💨';
+      }
+    }
+
+    // --- GAME 1: CATCH HEARTS ---
+    let score = 0, timeLeft = 15, gameInt = null, spawnInt = null;
+    const emojis = ['💗', '🎀', '🧁', '🌸', '💖'];
+
+    function startGame() {
+      clearInterval(gameInt);
+      clearInterval(spawnInt);
+      const arena = document.getElementById('arena');
+      arena.innerHTML = '';
+      score = 0; timeLeft = 15;
+      document.getElementById('score').textContent = score;
+      document.getElementById('timer').textContent = timeLeft;
+      document.getElementById('game-msg').textContent = '';
+      document.getElementById('start-game-btn').textContent = 'Playing...';
+
+      spawnTarget();
+      spawnInt = setInterval(spawnTarget, 650);
+      gameInt = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timer').textContent = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(gameInt);
+          clearInterval(spawnInt);
+          arena.innerHTML = '';
+          document.getElementById('start-game-btn').textContent = 'Play Again 🎮';
+          document.getElementById('game-msg').textContent =
+            score >= 12 ? `Hurr Hurr! Pro gamer! Score: ${score} 👑` : `Cute! You scored ${score} points! 🎀`;
+          launchConfetti(100);
+        }
+      }, 1000);
+    }
+
+    function spawnTarget() {
+      const arena = document.getElementById('arena');
+      const el = document.createElement('div');
+      el.className = 'floating-target';
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.left = Math.random() * Math.max(20, arena.clientWidth - 48) + 'px';
+      el.style.top = Math.random() * Math.max(20, arena.clientHeight - 48) + 'px';
+      el.onclick = () => {
+        score++;
+        document.getElementById('score').textContent = score;
+        el.remove();
+      };
+      arena.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 1150);
+    }
+
+    // --- GAME 2: MEMORY MATCH ---
+    const pairEmojis = ['🎀', '🧁', '💗', '🌸', '🎀', '🧁', '💗', '🌸'];
+    let flipped = [], matched = 0;
+
+    function initMemory() {
+      const grid = document.getElementById('memory-grid');
+      const msg = document.getElementById('mem-msg');
+      grid.innerHTML = '';
+      msg.textContent = '';
+      flipped = [];
+      matched = 0;
+      const shuffled = [...pairEmojis].sort(() => Math.random() - 0.5);
+      shuffled.forEach((em) => {
+        const tile = document.createElement('div');
+        tile.className = 'mem-tile';
+        tile.textContent = '❓';
+        tile.dataset.val = em;
+        tile.onclick = () => flipTile(tile);
+        grid.appendChild(tile);
+      });
+    }
+
+    function flipTile(tile) {
+      if (tile.classList.contains('flipped') || tile.classList.contains('matched') || flipped.length === 2) return;
+      tile.classList.add('flipped');
+      tile.textContent = tile.dataset.val;
+      flipped.push(tile);
+
+      if (flipped.length === 2) {
+        const [a, b] = flipped;
+        if (a.dataset.val === b.dataset.val) {
+          a.classList.add('matched');
+          b.classList.add('matched');
+          flipped = [];
+          matched += 2;
+          if (matched === pairEmojis.length) {
+            document.getElementById('mem-msg').textContent = 'Hurr Hurr! Saare pairs mil gaye! Genius! 👑💗';
+            launchConfetti(120);
+          }
+        } else {
+          setTimeout(() => {
+            a.classList.remove('flipped');
+            b.classList.remove('flipped');
+            a.textContent = '❓';
+            b.textContent = '❓';
+            flipped = [];
+          }, 650);
+        }
+      }
+    }
+    initMemory();
+
+    // --- GAME 3: SPIN WHEEL ---
+    const wheelPrizes = [
+      '🍦 One Free Ice-Cream / Treat from Eshal!',
+      '📸 A Cute Bestie Photoshoot Session!',
+      '👑 Official Title: 31 Dec Queen!',
+      '💗 1000x Bestie Hugs & Good Vibes!',
+      '🧁 Extra Big Slice of Birthday Cake!',
+      '😂 Unlimited "Hurr Hurr" Passes!'
+    ];
+    function spinWheel() {
+      const box = document.getElementById('wheel-result');
+      let ticks = 0;
+      const spin = setInterval(() => {
+        box.textContent = wheelPrizes[Math.floor(Math.random() * wheelPrizes.length)];
+        ticks++;
+        if (ticks >= 12) {
+          clearInterval(spin);
+          launchConfetti(70);
+        }
+      }, 90);
+    }
+
+    // --- GAME 4: QUIZ ---
+    const quizData = [
+      { q: '1. Hurain ki birthday kab hoti hai? 🎂', opts: ['31 December (Best Day!)', '15 August', '1 April', '29 February'], ans: 0 },
+      { q: '2. Eshal haste hue Hurain ko kya bolti hai? 😂', opts: ['Hey Boss', 'Hurr Hurr!', 'Madam Ji', 'Chotu'], ans: 1 },
+      { q: '3. Aaj ka official rule kya hai? 🎀', opts: ['No smiling', 'Lots of cake & happiness', 'Wake up early', 'Do homework'], ans: 1 },
+      { q: '4. 2027 mein Hurain kaisi rahegi? ✨', opts: ['Super happy & successful!', 'Bored', 'Sleepy', 'Angry'], ans: 0 }
+    ];
+    let qIdx = 0;
+
+    function renderQuiz() {
+      const qBox = document.getElementById('quiz-q');
+      const oBox = document.getElementById('quiz-options');
+      const msg = document.getElementById('quiz-msg');
+      if (qIdx >= quizData.length) {
+        qBox.textContent = 'Quiz Complete! 100% Bestie Passed! 👑💗';
+        oBox.innerHTML = '';
+        msg.textContent = 'Happy Birthday once again, Hurain!';
+        launchConfetti(140);
+        return;
+      }
+      const cur = quizData[qIdx];
+      qBox.textContent = cur.q;
+      oBox.innerHTML = '';
+      msg.textContent = '';
+      cur.opts.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.className = 'opt-btn';
+        b.textContent = opt;
+        b.onclick = () => {
+          if (i === cur.ans) {
+            b.classList.add('correct');
+            msg.textContent = 'Sahi jawab! Hurr Hurr! 🎉';
+            launchConfetti(40);
+            setTimeout(() => { qIdx++; renderQuiz(); }, 850);
+          } else {
+            b.classList.add('wrong');
+            msg.textContent = 'Oops! Ek aur try karo 😄';
+          }
+        };
+        oBox.appendChild(b);
+      });
+    }
+    renderQuiz();
+
+    // --- VIRTUAL GIFTS ---
+    const gifts = [
+      { icon: '👑', label: 'A Crown', msg: 'Gift #1: Because you are literally the birthday queen! 👑' },
+      { icon: '🍫', label: 'Chocolates', msg: 'Gift #2: Virtual chocolate box — real wali jaldi milegi! 🍫' },
+      { icon: '💐', label: 'Flowers', msg: 'Gift #3: Pastel bouquet for the sweetest soul! 💐' }
+    ];
+    function openGift(idx) {
+      document.getElementById('g-icon-' + idx).textContent = gifts[idx].icon;
+      document.getElementById('g-text-' + idx).textContent = gifts[idx].label;
+      document.getElementById('gift-msg').textContent = gifts[idx].msg;
+      launchConfetti(65);
+    }
+
+    // --- SAVE WISH (localStorage) ---
+    function loadSavedWish() {
+      const w = localStorage.getItem('hurain_2027_wish');
+      if (w) document.getElementById('saved-wish-display').textContent = `Saved Wish: "${w}" ✨`;
+    }
+    function saveWish() {
+      const val = document.getElementById('wish-input').value.trim();
+      if (!val) return;
+      localStorage.setItem('hurain_2027_wish', val);
+      document.getElementById('wish-input').value = '';
+      loadSavedWish();
+      launchConfetti(50);
+    }
+    loadSavedWish();
+
+    // --- SECRET LETTER ---
+    function toggleLetter() {
+      const el = document.getElementById('secret-letter');
+      el.classList.toggle('show');
+      if (el.classList.contains('show')) launchConfetti(90);
+    }
+  </script>
+</body>
+</html>
