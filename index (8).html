@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Hurain — December 31</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #fff9f5;
+      --surface: rgba(255, 255, 255, 0.84);
+      --blush: #ffb6c1;
+      --lavender: #c8b6ff;
+      --mint: #b8f2e6;
+      --peach: #ffd6a5;
+      --sky: #a2d2ff;
+      --plum: #2d2244;
+      --muted: #68597c;
+      --rose: #c94c79;
+      --border: rgba(45, 34, 68, 0.1);
+      --shadow: 0 20px 50px rgba(45, 34, 68, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--plum);
+      background:
+        radial-gradient(circle at 8% 12%, rgba(255, 182, 193, 0.42), transparent 42%),
+        radial-gradient(circle at 92% 16%, rgba(200, 182, 255, 0.42), transparent 44%),
+        radial-gradient(circle at 18% 86%, rgba(184, 242, 230, 0.34), transparent 45%),
+        radial-gradient(circle at 88% 88%, rgba(255, 214, 165, 0.35), transparent 46%),
+        var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.65;
+    }
+
+    h1, h2, .serif {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      letter-spacing: -0.01em;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1200;
+    }
+
+    /* Countdown Vault */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255, 182, 193, 0.55), transparent 48%),
+        radial-gradient(circle at 85% 25%, rgba(200, 182, 255, 0.55), transparent 48%),
+        radial-gradient(circle at 50% 90%, rgba(255, 214, 165, 0.45), transparent 52%),
+        #fff9f5;
+    }
+
+    .vault-panel {
+      width: 100%;
+      max-width: 600px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(45, 34, 68, 0.12);
+      border-radius: 28px;
+      padding: 44px 32px;
+      text-align: center;
+      box-shadow: 0 28px 70px rgba(45, 34, 68, 0.12);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--rose);
+      background: rgba(255, 182, 193, 0.25);
+      border: 1px solid rgba(201, 76, 121, 0.22);
+      padding: 7px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .vault-panel h1 {
+      font-size: clamp(2.4rem, 6vw, 3.5rem);
+      font-weight: 600;
+      line-height: 1.08;
+      margin-bottom: 12px;
+    }
+
+    .vault-copy {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 460px;
+      margin: 0 auto 28px;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .cd-cell {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 8px;
+    }
+
+    .cd-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--plum);
+    }
+
+    .cd-lbl {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .vault-foot {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .preview-btn {
+      margin-top: 16px;
+      background: transparent;
+      border: 1px solid rgba(45, 34, 68, 0.18);
+      color: var(--plum);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .preview-btn:hover {
+      background: rgba(255, 182, 193, 0.22);
+      border-color: var(--rose);
+    }
+
+    /* Navigation */
+    #site-shell {
+      display: none;
+    }
+
+    #site-shell.unlocked {
+      display: block;
+      animation: fadeUp 0.75s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(14px);
+      background: rgba(255, 249, 245, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--plum);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--plum);
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 76px 0 48px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .hero h1 {
+      font-size: clamp(3rem, 7vw, 4.75rem);
+      font-weight: 600;
+      line-height: 1.02;
+      margin: 14px 0 18px;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--rose);
+    }
+
+    .hero p {
+      font-size: 1.04rem;
+      color: var(--muted);
+      max-width: 540px;
+      margin-bottom: 28px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--plum);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(45, 34, 68, 0.18);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      background: #3d2f5c;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--plum);
+      border-color: rgba(45, 34, 68, 0.16);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      border-color: var(--rose);
+    }
+
+    .hero-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 32px 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .meta-row:last-child {
+      border-bottom: none;
+    }
+
+    .meta-label {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .meta-value {
+      font-weight: 700;
+      color: var(--plum);
+    }
+
+    /* Sections */
+    section.panel {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 40px 36px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 26px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      font-size: clamp(2rem, 4vw, 2.7rem);
+      font-weight: 600;
+      line-height: 1.08;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 0.94rem;
+      max-width: 460px;
+    }
+
+    /* Wishes Grid */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+
+    .note-card {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 20px;
+    }
+
+    .note-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--rose);
+      margin-bottom: 8px;
+    }
+
+    .note-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .note-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Cake Studio */
+    .cake-stage {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .cake-visual {
+      background: linear-gradient(160deg, rgba(255, 182, 193, 0.28), rgba(200, 182, 255, 0.28));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    .candles {
+      font-size: 1.8rem;
+      letter-spacing: 12px;
+      margin-bottom: 8px;
+      min-height: 2.4rem;
+    }
+
+    .cake-art {
+      font-size: 4.8rem;
+      line-height: 1.1;
+    }
+
+    /* Games Grid */
+    .games-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .game-box {
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--plum);
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      margin: 14px 0 12px;
+    }
+
+    .arena {
+      position: relative;
+      height: 220px;
+      border-radius: 18px;
+      border: 1px dashed rgba(45, 34, 68, 0.2);
+      background: linear-gradient(180deg, rgba(255, 249, 245, 0.9), rgba(243, 236, 255, 0.65));
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .target {
+      position: absolute;
+      font-size: 1.9rem;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease;
+    }
+
+    .target:hover {
+      transform: scale(1.18);
+    }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .tile {
+      aspect-ratio: 1;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--cream);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--plum);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .tile.flipped, .tile.matched {
+      background: #fff;
+      border-color: var(--rose);
+    }
+
+    /* Quiz */
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0 12px;
+    }
+
+    .opt-btn {
+      font-family: inherit;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--plum);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--rose);
+    }
+
+    .opt-btn.correct {
+      background: rgba(184, 242, 230, 0.55);
+      border-color: #2d8a68;
+    }
+
+    .opt-btn.wrong {
+      background: rgba(255, 182, 193, 0.45);
+      border-color: var(--rose);
+    }
+
+    /* Gifts & Wheel */
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .gift-tile {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .gift-tile:hover {
+      transform: translateY(-3px);
+      border-color: var(--rose);
+    }
+
+    .gift-icon {
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+    }
+
+    .wheel-box {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 14px 0;
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    /* Letter & Wish Form */
+    .letter-box {
+      display: none;
+      margin-top: 20px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      max-width: 720px;
+    }
+
+    .letter-box.open {
+      display: block;
+      animation: fadeUp 0.35s ease;
+    }
+
+    .letter-box p + p {
+      margin-top: 12px;
+    }
+
+    .wish-form {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .wish-input {
+      flex: 1;
+      min-width: 240px;
+      padding: 13px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(45, 34, 68, 0.18);
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--plum);
+      outline: none;
+    }
+
+    .wish-input:focus {
+      border-color: var(--rose);
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--rose);
+      min-height: 1.4rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 12px 24px 48px;
+    }
+
+    @media (max-width: 820px) {
+      .hero, .cake-stage, .games-grid {
+        grid-template-columns: 1fr;
+      }
+      section.panel {
+        padding: 28px 22px;
+      }
+      .quiz-options, .gifts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .countdown-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- COUNTDOWN LOCK SCREEN -->
+  <div id="lock-screen">
+    <div class="vault-panel">
+      <div class="eyebrow">December 31 &bull; Private Birthday Edition</div>
+      <h1>A Midnight Tribute<br />for <em>Hurain</em></h1>
+      <p class="vault-copy">
+        Prepared by Eshal. This edition unlocks automatically at 12:00 AM on December 31 to celebrate Hurain (aka Hurr Hurr).
+      </p>
+
+      <div class="countdown-grid">
+        <div class="cd-cell">
+          <div class="cd-num" id="cd-days">00</div>
+          <div class="cd-lbl">Days</div>
+        </div>
+        <div class="cd-cell">
+          <div class="cd-num" id="cd-hours">00</div>
+          <div class="cd-lbl">Hours</div>
+        </div>
+        <div class="cd-cell">
+          <div class="cd-num" id="cd-mins">00</div>
+          <div class="cd-lbl">Minutes</div>
+        </div>
+        <div class="cd-cell">
+          <div class="cd-num" id="cd-secs">00</div>
+          <div class="cd-lbl">Seconds</div>
+        </div>
+      </div>
+
+      <p class="vault-foot">December 31 &bull; Curated with care by Eshal</p>
+      <button class="preview-btn" onclick="unlockSite(true)">Preview Edition</button>
+    </div>
+  </div>
+
+  <!-- MAIN SITE -->
+  <div id="site-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#top">For Hurain</a>
+        <nav class="nav-links">
+          <a href="#wishes">Wishes</a>
+          <a href="#cake">Cake</a>
+          <a href="#games">Games</a>
+          <a href="#quiz">Quiz</a>
+          <a href="#gifts">Gifts</a>
+          <a href="#letter">Letter</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container" id="top">
+      <!-- Hero -->
+      <section class="hero">
+        <div>
+          <div class="eyebrow">December 31 &bull; Year-End Finale</div>
+          <h1>Happy Birthday,<br /><em>Hurain.</em></h1>
+          <p>
+            To the friend who turns the final day of the year into the brightest one—and forever answers to
+            <strong>Hurr Hurr</strong>. Here is a dedicated space for wishes, interactive games, keepsakes, and a note from Eshal.
+          </p>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="launchConfetti(160)">Celebrate</button>
+            <button class="btn btn-secondary" onclick="nextHurr()">Hurr Hurr Dispatch</button>
+          </div>
+          <div class="status" id="hurr-status"></div>
+        </div>
+
+        <aside class="hero-card">
+          <div class="meta-row">
+            <span class="meta-label">Honoree</span>
+            <span class="meta-value">Hurain</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Nickname</span>
+            <span class="meta-value">Hurr Hurr</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Date</span>
+            <span class="meta-value">December 31</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">From</span>
+            <span class="meta-value">Eshal</span>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Wishes -->
+      <section class="panel" id="wishes">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Editorial Wishes</div>
+            <h2>Four Notes for the Year Ahead</h2>
+          </div>
+          <p class="section-sub">Thoughtful intentions for your birthday and every chapter that follows.</p>
+        </div>
+        <div class="grid-4">
+          <article class="note-card">
+            <div class="note-tag">01 &bull; Joy</div>
+            <h3>Effortless Laughter</h3>
+            <p>May the warmth you bring to every conversation return to you tenfold throughout the year.</p>
+          </article>
+          <article class="note-card">
+            <div class="note-tag">02 &bull; Ambition</div>
+            <h3>Steady Momentum</h3>
+            <p>Wishing you clarity, confidence, and meaningful milestones across every goal you set.</p>
+          </article>
+          <article class="note-card">
+            <div class="note-tag">03 &bull; Friendship</div>
+            <h3>Unfiltered Inside Jokes</h3>
+            <p>Thank you for the late-night stories, shared reactions, and timeless Hurr Hurr moments.</p>
+          </article>
+          <article class="note-card">
+            <div class="note-tag">04 &bull; Spotlight</div>
+            <h3>Main-Character Finale</h3>
+            <p>Everyone else counts down to midnight; December 31 belongs to your story first.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Cake -->
+      <section class="panel" id="cake">
+        <div class="cake-stage">
+          <div>
+            <div class="eyebrow">Candle Ritual</div>
+            <h2>Make a Birthday Wish</h2>
+            <p class="section-sub" style="margin: 10px 0 20px;">
+              Take a quiet moment for your top wish, then extinguish the candles to release a confetti finale.
+            </p>
+            <button class="btn btn-primary" id="blow-btn" onclick="toggleCandles()">Blow Out Candles</button>
+            <div class="status" id="cake-status"></div>
+          </div>
+          <div class="cake-visual">
+            <div class="candles" id="candles">&#128293; &#128293; &#128293;</div>
+            <div class="cake-art">&#127874;</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Games -->
+      <section class="panel" id="games">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Interactive Lounge</div>
+            <h2>Birthday Games</h2>
+          </div>
+          <p class="section-sub">Two quick rounds designed for a celebratory break.</p>
+        </div>
+        <div class="games-grid">
+          <div class="game-box">
+            <div class="note-tag">Round 01</div>
+            <h3>Catch the Charms</h3>
+            <p class="section-sub" style="font-size:0.86rem;">Tap as many floating charms as possible in 15 seconds.</p>
+            <div class="hud">
+              <span>Score: <span id="score">0</span></span>
+              <span>Time: <span id="timer">15</span>s</span>
+            </div>
+            <div class="arena" id="arena"></div>
+            <button class="btn btn-primary" id="start-catch-btn" onclick="startCatchGame()">Start Round</button>
+            <div class="status" id="catch-status"></div>
+          </div>
+
+          <div class="game-box">
+            <div class="note-tag">Round 02</div>
+            <h3>Memory Pairs</h3>
+            <p class="section-sub" style="font-size:0.86rem;">Match all four pastel birthday pairs.</p>
+            <div class="memory-grid" id="memory-grid"></div>
+            <button class="btn btn-secondary" onclick="initMemory()">Reset Board</button>
+            <div class="status" id="memory-status"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quiz -->
+      <section class="panel" id="quiz">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Best-Friend Trivia</div>
+            <h2>The Hurr Hurr Quiz</h2>
+          </div>
+          <p class="section-sub">Four quick questions to confirm your official credentials.</p>
+        </div>
+        <p id="quiz-question" style="font-weight:700; font-size:1.05rem;"></p>
+        <div class="quiz-options" id="quiz-options"></div>
+        <div class="status" id="quiz-status"></div>
+      </section>
+
+      <!-- Gifts & Wheel -->
+      <section class="panel" id="gifts">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Keepsakes &amp; Perks</div>
+            <h2>Gifts &amp; Surprise Wheel</h2>
+          </div>
+          <p class="section-sub">Unbox three digital keepsakes or spin for a friendly favor from Eshal.</p>
+        </div>
+
+        <div class="gifts-grid">
+          <div class="gift-tile" onclick="openGift(0)">
+            <div class="gift-icon" id="g-icon-0">&#127873;</div>
+            <div style="font-weight:700;" id="g-label-0">Keepsake 01</div>
+          </div>
+          <div class="gift-tile" onclick="openGift(1)">
+            <div class="gift-icon" id="g-icon-1">&#127873;</div>
+            <div style="font-weight:700;" id="g-label-1">Keepsake 02</div>
+          </div>
+          <div class="gift-tile" onclick="openGift(2)">
+            <div class="gift-icon" id="g-icon-2">&#127873;</div>
+            <div style="font-weight:700;" id="g-label-2">Keepsake 03</div>
+          </div>
+        </div>
+        <div class="status" id="gift-status"></div>
+
+        <div class="wheel-box" id="wheel-result">Spin the wheel to draw a birthday perk.</div>
+        <button class="btn btn-secondary" onclick="spinWheel()">Spin Perk Wheel</button>
+      </section>
+
+      <!-- Wish Vault & Letter -->
+      <section class="panel" id="letter">
+        <div class="eyebrow">Personal Archive</div>
+        <h2>Write a Wish &amp; Read Eshal&rsquo;s Letter</h2>
+        <p class="section-sub" style="margin-top:8px;">
+          Save a personal wish locally in your browser, then open the letter below whenever you are ready.
+        </p>
+
+        <div class="wish-form">
+          <input type="text" id="wish-input" class="wish-input" placeholder="Write one wish you want to carry into the new year..." />
+          <button class="btn btn-primary" onclick="saveWish()">Save Wish</button>
+        </div>
+        <div class="status" id="saved-wish"></div>
+
+        <div style="margin-top:24px;">
+          <button class="btn btn-secondary" onclick="toggleLetter()">Open Letter from Eshal</button>
+        </div>
+
+        <div class="letter-box" id="letter-box">
+          <p><strong>Dear Hurain,</strong></p>
+          <p>
+            Happy Birthday. Watching December 31 arrive never feels quite as ordinary when it belongs to you—my
+            favorite person to tease with a well-timed &ldquo;Hurr Hurr.&rdquo;
+          </p>
+          <p>
+            Thank you for the steady kindness, the unforced humor, and the comfort of a friendship that never needs
+            explanation. May the year ahead bring you health, quiet confidence, and every opportunity you have worked toward.
+          </p>
+          <p style="font-weight:700; color:var(--rose);">With warmth, Eshal</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>December 31 &bull; Crafted for Hurain by Eshal</footer>
+  </div>
+
+  <script>
+    // Countdown lock to 2026-12-31 00:00:00 local time
+    const unlockAt = new Date(2026, 11, 31, 0, 0, 0).getTime();
+
+    function updateCountdown() {
+      const diff = unlockAt - Date.now();
+      if (diff <= 0) {
+        unlockSite(false);
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff / 3600000) % 24);
+      const m = Math.floor((diff / 60000) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+      document.getElementById('cd-days').textContent = String(d).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
+    }
+
+    function unlockSite(isPreview) {
+      document.getElementById('lock-screen').style.display = 'none';
+      document.getElementById('site-shell').classList.add('unlocked');
+      launchConfetti(isPreview ? 90 : 180);
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Confetti
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    const confetti = [];
+    const palette = ['#ffb6c1', '#c8b6ff', '#b8f2e6', '#ffd6a5', '#a2d2ff', '#c94c79'];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti(count = 100) {
+      for (let i = 0; i < count; i++) {
+        confetti.push({
+          x: Math.random() * canvas.width,
+          y: -12 - Math.random() * 140,
+          r: Math.random() * 6 + 3,
+          d: Math.random() * 3.5 + 1.8,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          angle: Math.random() * Math.PI
+        });
+      }
+    }
+
+    function renderConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const p = confetti[i];
+        p.y += p.d;
+        p.angle += 0.06;
+        p.x += Math.sin(p.angle) * 1.4;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, p.r, p.r * 0.55, p.angle, 0, Math.PI * 2);
+        ctx.fill();
+        if (p.y > canvas.height + 24) confetti.splice(i, 1);
+      }
+      requestAnimationFrame(renderConfetti);
+    }
+    renderConfetti();
+
+    // Hurr Hurr dispatch
+    const dispatches = [
+      'Hurr Hurr — official birthday clearance granted.',
+      'December 31 status: Hurain is in charge.',
+      'Reminder from Eshal: cake first, explanations later.',
+      'Another year of effortless Hurr Hurr energy.'
+    ];
+    let dispatchIdx = 0;
+    function nextHurr() {
+      document.getElementById('hurr-status').textContent = dispatches[dispatchIdx % dispatches.length];
+      dispatchIdx++;
+      launchConfetti(45);
+    }
+
+    // Cake ritual
+    let candlesLit = true;
+    function toggleCandles() {
+      const candles = document.getElementById('candles');
+      const btn = document.getElementById('blow-btn');
+      const status = document.getElementById('cake-status');
+      if (candlesLit) {
+        candlesLit = false;
+        candles.textContent = '✨ ✨ ✨';
+        btn.textContent = 'Relight Candles';
+        status.textContent = 'Wish sealed. Happy Birthday, Hurain.';
+        launchConfetti(160);
+      } else {
+        candlesLit = true;
+        candles.textContent = '🔥 🔥 🔥';
+        btn.textContent = 'Blow Out Candles';
+        status.textContent = '';
+      }
+    }
+
+    // Game 1: Catch
+    let score = 0, timeLeft = 15, timerId = null, spawnId = null;
+    const charms = ['💗', '🎀', '✨', '🌸'];
+
+    function startCatchGame() {
+      clearInterval(timerId);
+      clearInterval(spawnId);
+      const arena = document.getElementById('arena');
+      arena.innerHTML = '';
+      score = 0;
+      timeLeft = 15;
+      document.getElementById('score').textContent = score;
+      document.getElementById('timer').textContent = timeLeft;
+      document.getElementById('catch-status').textContent = '';
+      document.getElementById('start-catch-btn').textContent = 'In Progress...';
+
+      spawnCharm();
+      spawnId = setInterval(spawnCharm, 650);
+      timerId = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timer').textContent = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          clearInterval(spawnId);
+          arena.innerHTML = '';
+          document.getElementById('start-catch-btn').textContent = 'Play Again';
+          document.getElementById('catch-status').textContent = `Final score: ${score} charms.`;
+          launchConfetti(90);
+        }
+      }, 1000);
+    }
+
+    function spawnCharm() {
+      const arena = document.getElementById('arena');
+      const el = document.createElement('div');
+      el.className = 'target';
+      el.textContent = charms[Math.floor(Math.random() * charms.length)];
+      el.style.left = Math.random() * Math.max(16, arena.clientWidth - 44) + 'px';
+      el.style.top = Math.random() * Math.max(16, arena.clientHeight - 44) + 'px';
+      el.onclick = () => {
+        score++;
+        document.getElementById('score').textContent = score;
+        el.remove();
+      };
+      arena.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 1150);
+    }
+
+    // Game 2: Memory
+    const pairs = ['🎀', '🌸', '✨', '💗', '🎀', '🌸', '✨', '💗'];
+    let flipped = [], matchedCount = 0;
+
+    function initMemory() {
+      const grid = document.getElementById('memory-grid');
+      grid.innerHTML = '';
+      document.getElementById('memory-status').textContent = '';
+      flipped = [];
+      matchedCount = 0;
+      const deck = [...pairs].sort(() => Math.random() - 0.5);
+      deck.forEach((symbol) => {
+        const tile = document.createElement('button');
+        tile.className = 'tile';
+        tile.textContent = '·';
+        tile.dataset.symbol = symbol;
+        tile.onclick = () => flipMemoryTile(tile);
+        grid.appendChild(tile);
+      });
+    }
+
+    function flipMemoryTile(tile) {
+      if (tile.classList.contains('flipped') || tile.classList.contains('matched') || flipped.length === 2) return;
+      tile.classList.add('flipped');
+      tile.textContent = tile.dataset.symbol;
+      flipped.push(tile);
+      if (flipped.length === 2) {
+        const [a, b] = flipped;
+        if (a.dataset.symbol === b.dataset.symbol) {
+          a.classList.add('matched');
+          b.classList.add('matched');
+          flipped = [];
+          matchedCount += 2;
+          if (matchedCount === pairs.length) {
+            document.getElementById('memory-status').textContent = 'All pairs matched.';
+            launchConfetti(110);
+          }
+        } else {
+          setTimeout(() => {
+            a.classList.remove('flipped');
+            b.classList.remove('flipped');
+            a.textContent = '·';
+            b.textContent = '·';
+            flipped = [];
+          }, 650);
+        }
+      }
+    }
+    initMemory();
+
+    // Quiz
+    const quiz = [
+      { q: '1. Which date marks Hurain’s birthday?', opts: ['December 31', 'December 1', 'January 15', 'November 30'], ans: 0 },
+      { q: '2. What is Eshal’s signature playful nickname for Hurain?', opts: ['Captain', 'Hurr Hurr', 'Chief', 'Sunny'], ans: 1 },
+      { q: '3. What is the official dress code for today?', opts: ['Strict schedules', 'Cake and good company', 'Early alarms', 'Zero celebrations'], ans: 1 },
+      { q: '4. What is the best wish for the new year ahead?', opts: ['Peace, joy, and growth', 'Rainy Mondays', 'Lost chargers', 'Skipped desserts'], ans: 0 }
+    ];
+    let qIndex = 0;
+
+    function renderQuiz() {
+      const qEl = document.getElementById('quiz-question');
+      const optsEl = document.getElementById('quiz-options');
+      const statusEl = document.getElementById('quiz-status');
+      if (qIndex >= quiz.length) {
+        qEl.textContent = 'Quiz complete — full marks.';
+        optsEl.innerHTML = '';
+        statusEl.textContent = 'Happy Birthday, Hurain.';
+        launchConfetti(120);
+        return;
+      }
+      const item = quiz[qIndex];
+      qEl.textContent = item.q;
+      optsEl.innerHTML = '';
+      statusEl.textContent = '';
+      item.opts.forEach((label, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = label;
+        btn.onclick = () => {
+          if (idx === item.ans) {
+            btn.classList.add('correct');
+            statusEl.textContent = 'Correct.';
+            launchConfetti(35);
+            setTimeout(() => { qIndex++; renderQuiz(); }, 750);
+          } else {
+            btn.classList.add('wrong');
+            statusEl.textContent = 'Try another option.';
+          }
+        };
+        optsEl.appendChild(btn);
+      });
+    }
+    renderQuiz();
+
+    // Gifts
+    const gifts = [
+      { icon: '👑', label: 'December 31 Crown', msg: 'Keepsake 01: Official birthday honors for the final day of the year.' },
+      { icon: '💐', label: 'Pastel Bouquet', msg: 'Keepsake 02: Blush, lavender, and cream blooms—no expiration date.' },
+      { icon: '☕', label: 'Dessert Voucher', msg: 'Keepsake 03: One complimentary sweet treat whenever we next catch up.' }
+    ];
+    function openGift(idx) {
+      document.getElementById('g-icon-' + idx).textContent = gifts[idx].icon;
+      document.getElementById('g-label-' + idx).textContent = gifts[idx].label;
+      document.getElementById('gift-status').textContent = gifts[idx].msg;
+      launchConfetti(60);
+    }
+
+    // Wheel
+    const perks = [
+      'Perk: Eshal owes you a coffee or dessert outing.',
+      'Perk: Priority photo-dump approval for your next post.',
+      'Perk: One undisputed veto on restaurant choices.',
+      'Perk: Unlimited Hurr Hurr immunity for the week.'
+    ];
+    function spinWheel() {
+      const box = document.getElementById('wheel-result');
+      let ticks = 0;
+      const interval = setInterval(() => {
+        box.textContent = perks[Math.floor(Math.random() * perks.length)];
+        ticks++;
+        if (ticks >= 12) {
+          clearInterval(interval);
+          launchConfetti(65);
+        }
+      }, 85);
+    }
+
+    // Wish storage
+    function loadWish() {
+      const saved = localStorage.getItem('hurain_dec31_wish');
+      if (saved) document.getElementById('saved-wish').textContent = `Saved wish: "${saved}"`;
+    }
+    function saveWish() {
+      const input = document.getElementById('wish-input');
+      const val = input.value.trim();
+      if (!val) return;
+      localStorage.setItem('hurain_dec31_wish', val);
+      input.value = '';
+      loadWish();
+      launchConfetti(50);
+    }
+    loadWish();
+
+    // Letter
+    function toggleLetter() {
+      const box = document.getElementById('letter-box');
+      box.classList.toggle('open');
+      if (box.classList.contains('open')) launchConfetti(80);
+    }
+  </script>
+</body>
+</html>
